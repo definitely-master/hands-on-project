@@ -1,0 +1,15 @@
+{
+  "name": "auth-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sign In / Sign Up app - React + Express + SQLite",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c blue,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
