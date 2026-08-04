@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import routes from './routes.js'
+import users from './users.js'
 import { dbPath } from './db.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -21,6 +22,7 @@ app.use(cookieParser())
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
 app.use('/api/auth', routes)
+app.use('/api/users', users)
 
 // Serve the built client in production so one process serves the whole app.
 const clientDist = resolve(here, '..', '..', 'client', 'dist')

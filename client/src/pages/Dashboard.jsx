@@ -1,4 +1,5 @@
 import { useAuth } from '../AuthContext.jsx'
+import UsersList from '../components/UsersList.jsx'
 
 export default function Dashboard() {
   const { user, signOut } = useAuth()
@@ -9,33 +10,21 @@ export default function Dashboard() {
     .join('')
 
   return (
-    <main className="auth-page">
-      <section className="auth-card dashboard">
+    <main className="dashboard-page">
+      <header className="account-bar">
         <div className="avatar" aria-hidden="true">
           {initials}
         </div>
-        <h1>Hi, {user.name.split(' ')[0]}</h1>
-        <p className="subtitle">You are signed in.</p>
-
-        <dl className="details">
-          <div>
-            <dt>Name</dt>
-            <dd>{user.name}</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{user.email}</dd>
-          </div>
-          <div>
-            <dt>Member since</dt>
-            <dd>{new Date(user.createdAt).toLocaleDateString()}</dd>
-          </div>
-        </dl>
-
-        <button className="primary" type="button" onClick={signOut}>
+        <div className="account-meta">
+          <h1>Hi, {user.name.split(' ')[0]}</h1>
+          <p className="subtitle">{user.email}</p>
+        </div>
+        <button className="secondary" type="button" onClick={signOut}>
           Sign out
         </button>
-      </section>
+      </header>
+
+      <UsersList currentUserId={user.id} />
     </main>
   )
 }

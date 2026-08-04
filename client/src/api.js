@@ -1,4 +1,4 @@
-const BASE = '/api/auth'
+const BASE = '/api'
 
 // Thrown for any non-2xx response. `fields` carries per-input validation
 // messages from the server so forms can render them inline.
@@ -32,8 +32,10 @@ async function request(path, { method = 'GET', body } = {}) {
 }
 
 export const api = {
-  signUp: (payload) => request('/signup', { method: 'POST', body: payload }),
-  signIn: (payload) => request('/signin', { method: 'POST', body: payload }),
-  signOut: () => request('/signout', { method: 'POST' }),
-  me: () => request('/me'),
+  signUp: (payload) => request('/auth/signup', { method: 'POST', body: payload }),
+  signIn: (payload) => request('/auth/signin', { method: 'POST', body: payload }),
+  signOut: () => request('/auth/signout', { method: 'POST' }),
+  me: () => request('/auth/me'),
+  users: ({ q = '', page = 1, pageSize = 8 } = {}) =>
+    request(`/users?${new URLSearchParams({ q, page, pageSize })}`),
 }

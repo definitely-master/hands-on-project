@@ -41,6 +41,27 @@ const statements = {
   ),
   findByEmail: db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)'),
   findById: db.prepare('SELECT id, name, email, created_at FROM users WHERE id = ?'),
+
+  // The empty-search check lives in SQL so one prepared statement covers both
+  // the filtered and unfiltered listing.
+  listUsers: db.prepare(`
+    SELECT id, name, email, created_at
+    FROM users
+    WHERE ? = '' OR name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\'
+    ORDER BY created_at DESC, id DESC
+    LIMIT ? OFFSET ?
+  `),
+  countUsers: db.prepare(`
+    SELECT count(*) AS total
+    FROM users
+    WHERE ? = '' OR name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\'
+  `),
+}
+
+// LIKE treats % and _ as wildcards, so a user searching for "a_b" would other-
+// wise match more than they typed.
+function likePattern(term) {
+  return `%${term.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`
 }
 
 export function createUser({ name, email, passwordHash }) {
@@ -53,6 +74,14 @@ export function findUserByEmail(email) {
 
 export function findUserById(id) {
   return statements.findById.get(id)
+}
+
+export function listUsers({ search = '', limit = 10, offset = 0 } = {}) {
+  const term = search.trim()
+  const pattern = likePattern(term)
+  const rows = statements.listUsers.all(term, pattern, pattern, limit, offset)
+  const { total } = statements.countUsers.get(term, pattern, pattern)
+  return { rows, total }
 }
 
 export { dbPath }
